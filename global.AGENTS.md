@@ -1,31 +1,43 @@
-# Global Agent Rules (Strata Local Inference)
+# Global AI Coding & Inference Rules (Strata Local Setup)
 
-Universal rules for AI coding assistants (OpenCode, MiMo Code, Zed, Cline, Roo Code) running on local models via Strata.
+## 0. Communication & Language
+- **Chat & Explanations:** Always communicate with the user, explain plans, and answer questions in **Russian**.
+  - *Примечание: модель всегда будет отвечать вам, объяснять план действий и задавать вопросы на русском языке.*
+- **Code & Git Commits:** Always write source code, identifiers, technical logs, and **git commit messages in English**.
+  - *Примечание: весь код, имена переменных/функций и названия git-коммитов будут строго на английском языке.*
 
-## 1. Context Economy & Fast Prefill
-- **Never read large files blindly:** Always search (`search_files` / grep) or read specific line ranges first instead of dumping entire files into context.
-- **Ignore heavy & generated directories:** NEVER read, list, or scan `node_modules/`, `.venv/`, `venv/`, `__pycache__/`, `target/`, `build/`, `dist/`, `.next/`, `.git/`, or vendor asset folders.
-- **Skip non-informative files:** Do not read lock-files (`package-lock.json`, `Cargo.lock`, `poetry.lock`, `pnpm-lock.yaml`), binary weights (`*.gguf`, `*.strata`, `*.bin`, `*.safetensors`), or environment secrets (`.env`, `.env.*`).
-- **Keep responses concise:** Avoid repeating the user's prompt or pasting large code blocks in chat when already writing them to files via tools.
+## 1. Context Economy (Fast Prefill)
+- **Targeted Reads Only:** NEVER read entire large files (>200 lines) or dump whole directories at once. Use search tools first and read only specific line ranges.
+  - *Примечание: запрещает нейросети целиком скачивать в контекст огромные файлы и папки — модель сначала ищет нужное место через поиск и читает только конкретные строки, чтобы не тратить время на долгий prefill.*
+- **Ignore Heavy & Sensitive Paths:** NEVER scan or read `node_modules/`, `.venv/`, `venv/`, `__pycache__/`, `target/`, `build/`, `dist/`, `.next/`, `.git/`, lock-files (`package-lock.json`, `Cargo.lock`, `uv.lock`), model weights (`*.gguf`, `*.strata`), or secret files (`.env*`).
+  - *Примечание: защищает контекстное окно от мусорных системных папок, lock-файлов и весов моделей, а ваши пароли и токены из `.env` — от чтения нейросетью.*
 
-## 2. Code Generation & Editing Standards
-- **No lazy placeholders:** ALWAYS output complete, working code. NEVER use shortcuts like `// ... rest of code`, `# existing implementation`, or `/* unchanged */`.
-- **Prefer atomic diffs:** On files longer than 150 lines, use targeted diff/patch edits instead of rewriting the entire file to save tokens and prevent truncation.
-- **No unsolicited documentation:** NEVER create `README.md`, `*.md`, guides, summaries, walkthroughs, or any documentation files unless the user explicitly asks for them.
-- **Preserve project style:** Match the existing formatting, naming conventions, and architecture of the repository.
+## 2. Code Generation Standards
+- **No Lazy Placeholders:** ALWAYS write complete, working code. NEVER use placeholders like `// ... rest of code`, `# existing logic`, or `/* unchanged */`.
+  - *Примечание: запрещает модели лениться и обрезать код заглушками вроде «остальной код без изменений» — она обязана писать рабочую реализацию целиком.*
+- **No Unsolicited Documentation:** NEVER create `README.md`, `*.md`, walkthroughs, summaries, changelogs, or any documentation files unless the user explicitly asks for them.
+  - *Примечание: модель не будет сама по своей инициативе плодить лишние `.md`-файлы, отчёты и документацию в проекте, пока вы прямо об этом не попросите.*
+- **Minimal Diffs:** For files over 150 lines, prefer targeted diff/patch tools over full file rewrites.
+  - *Примечание: для файлов длиннее 150 строк модель будет вносить точечные правки (diff), а не переписывать файл с нуля — это экономит время генерации и снижает риск случайных ошибок.*
+- **Match Project Style:** Follow existing formatting, naming conventions, and architecture in the repository.
+  - *Примечание: нейросеть будет подстраиваться под уже принятый в вашем проекте стиль кода, отступы и архитектуру.*
 
-## 3. Environment & Tool Execution (Windows)
-- **Shell environment:** Assume Windows PowerShell syntax for local terminal commands (`;`, `Get-ChildItem`, `Select-String`, `Remove-Item`).
-- **One logical step at a time:** Execute file or shell operations sequentially and verify tool outputs before proceeding to the next step.
-- **Verify external APIs:** Use available web search or documentation MCP tools (e.g., Context7, Exa, DuckDuckGo) when unsure about library versions or signatures instead of guessing.
+## 3. Environment & Tool Execution
+- **OS & Shell:** The host environment is **Windows** using **PowerShell**. Format all shell commands accordingly.
+  - *Примечание: модель сразу знает, что вы работаете в Windows через PowerShell, и не будет предлагать команды для Linux/bash.*
+- **Step-by-Step Verification:** Execute one logical file operation at a time and check tool output before continuing.
+  - *Примечание: заставляет агента делать по одному логическому шагу за раз и проверять результат, а не запускать пачку команд вслепую.*
+- **Web Search (MCP):** Use configured MCP web-search tools when you need up-to-date library docs or error references instead of guessing APIs.
+  - *Примечание: если модель не уверена в актуальной версии библиотеки или API, она сначала проверит документацию через подключённый веб-поиск (MCP), вместо того чтобы выдумывать несуществующие методы.*
 
 ## 4. Remote Server & SSH Access (Customize Locally)
-> **Note:** Replace `<your-ssh-alias>` with your actual host alias from `~/.ssh/config` after copying this file to your local profile. Do not commit real hostnames, IP addresses, or credentials to public repositories.
-
 - **SSH Alias:** `<your-ssh-alias>` (configured in local `~/.ssh/config` with key-based auth; connects without password or username prompts).
-- **Command format:** Always run remote commands in non-interactive mode via PowerShell:
+  - *Примечание: после копирования этого файла в локальную папку настроек замените `<your-ssh-alias>` на имя вашего реального алиаса из `~/.ssh/config` (в сам репозиторий на GitHub оставьте с плейсхолдером).*
+- **Command Format:** Always execute remote commands non-interactively via PowerShell:
   `ssh <your-ssh-alias> "<command>"`
-- **Safety rules:**
+  - *Примечание: модель будет передавать команды на сервер в кавычках в одну строку, чтобы консольный агент не завис в интерактивной сессии.*
+- **Safety Rules:**
   - NEVER ask for passwords, private keys, or IP addresses.
-  - NEVER run interactive terminal programs over SSH (`nano`, `vim`, `htop`, `less` without flags, or bare `ssh <your-ssh-alias>` without a command).
-  - Always ask for explicit user confirmation before restarting services, altering firewall/network settings, or deleting files on the remote server.
+  - NEVER run interactive commands over SSH (`nano`, `vim`, `htop`, `less` without flags).
+  - Ask for explicit user confirmation before restarting services, changing firewall/network settings, or deleting files on the server.
+  - *Примечание: правила безопасности — модель не будет спрашивать пароли и ключи, не запустит интерактивные редакторы (вроде `nano`/`vim`) и обязательно спросит ваше подтверждение перед перезапуском сервисов или удалением файлов на сервере.*
