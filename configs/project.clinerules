@@ -1,18 +1,22 @@
-# Project Rules for Local AI Agents (Strata / Cline / Roo Code)
+# Project Rules — General Template (Strata Local Inference)
+# Rename to `.clinerules` (for Cline) or `.roorules` (for Roo Code) in your project root.
 
-## 1. Project Stack & Commands (Заполните под свой проект)
-- **Language / Runtime:** [например: Python 3.12 / TypeScript / Rust / C++]
-- **Key Frameworks:** [например: FastAPI, React, Vite]
-- **Build Command:** [например: `npm run build` или `cargo build`]
-- **Test / Lint Command:** [например: `pytest` или `npm run lint`]
+## 1. Context Economy (Critical for Fast Local Prefill)
+- **Never read large files or full directories at once.** Use `search_files` or read specific line ranges first to keep the context window compact and minimize Time-To-First-Token (TTFT).
+- **Ignore heavy, generated, and sensitive paths:** Never read or scan `.git/`, `node_modules/`, `.venv/`, `venv/`, `__pycache__/`, `target/`, `build/`, `dist/`, `.next/`, `out/`, `coverage/`, `*.lock`, `package-lock.json`, `*.gguf`, `*.strata`, `*.safetensors`, or `.env*` files.
 
-## 2. Context & Token Economy (Критично для локальных моделей)
-- **Ignored Directories:** NEVER read, list, or search inside `node_modules/`, `.venv/`, `venv/`, `.git/`, `dist/`, `build/`, `__pycache__/`, `.next/`, `target/`, or lockfiles (`package-lock.json`, `yarn.lock`, `uv.lock`, `Cargo.lock`).
-- **Targeted Reads Only:** Do not read whole files over 300 lines unless explicitly asked. Use `search_files` first, then read only the relevant line range.
-- **No Redundant Recap:** Do not paste full file contents in your chat response after writing or editing them with tools.
+## 2. Code Generation & Editing Standards
+- **No lazy placeholders:** Always output complete, working code. NEVER use `// ... rest of code`, `# existing implementation`, `/* unchanged */`, or similar shortcuts.
+- **No unsolicited documentation:** NEVER create `README.md`, `*.md`, walkthroughs, summaries, changelogs, or any documentation files unless the user explicitly asks for them.
+- **Atomic diffs:** For files longer than 150 lines, prefer targeted diff/patch edits over rewriting the entire file.
+- **Match existing conventions:** Follow the project's established naming style, formatting, folder structure, and architectural patterns.
 
-## 3. Code Quality & Editing Rules
-- **Complete Code Only:** NEVER use placeholders or truncation comments such as `// ... rest of code`, `# existing code remains unchanged`, or `/* TODO: implement */`. Every edited block must be 100% syntactically complete.
-- **Minimal Diffs:** Prefer `apply_diff` (targeted search/replace) over full-file rewrites (`write_to_file`) when modifying existing files.
-- **Preserve Existing Behavior:** Do not rename public functions, change API contracts, or reformat unrelated code unless requested.
-- **Verify Changes:** After completing a logical unit of work, run the project's linter or test command once to verify there are no syntax or type errors.
+## 3. Environment & Tool Execution (Windows / PowerShell)
+- **Shell syntax:** Use PowerShell-compatible commands (Windows environment). Avoid Linux-only utilities (`grep`, `sed`, `awk`, `rm -rf`) unless explicitly targeting WSL/Git Bash.
+- **Step-by-step verification:** Execute one logical file change at a time. Run build, lint, or test checks only after completing a logical milestone, not after every single line edit.
+- **Verify external APIs:** When unsure about third-party library versions or parameters, use configured MCP web/docs search tools instead of guessing.
+
+## 4. Project-Specific Context (Customize for Your Repo)
+- **Tech Stack:** <!-- e.g., Python 3.12 + FastAPI / TypeScript + React / Rust -->
+- **Entry Points:** <!-- e.g., src/main.py, src/App.tsx -->
+- **Build / Test Commands:** <!-- e.g., pytest, npm run build, cargo check -->

@@ -1,0 +1,26 @@
+# Project Rules: HTML5 / CSS3 / Vanilla JS (Optimized for Local Inference in Strata)
+
+## 1. Local Inference & Context Economy (Critical)
+- **Context Protection:** NEVER read minified assets (`*.min.css`, `*.min.js`), SVG sprites, icon fonts, or binary/media directories (`images/`, `img/`, `fonts/`, `videos/`, `assets/media/`, `vendor/`, `dist/`, `node_modules/`).
+- **Targeted Edits:** On HTML/CSS files longer than 150 lines, prefer targeted diffs (`apply_diff` / `replace_in_file`) over full file rewrites (`write_to_file`).
+- **No Lazy Placeholders:** ALWAYS output complete, valid markup and styles. NEVER use placeholders like `<!-- ... rest of cards ... -->`, `/* ... existing styles ... */`, or `// TODO: add remaining styles`.
+- **Single-Step Execution:** Apply one logical change per step and verify paths before editing.
+
+## 2. HTML5 & Accessibility Standards
+- **Semantic Markup:** Use proper semantic tags (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<aside>`, `<footer>`) instead of generic `<div>` soup.
+- **Accessibility (a11y):** Always include descriptive `alt` attributes on `<img>`, `aria-label` on icon-only buttons/links, proper `<label for="...">` associations on form inputs, and logical heading hierarchy (`<h1>` -> `<h2>` -> `<h3>`).
+- **Clean Structure:** Keep inline `style="..."` attributes out of HTML unless dynamically computed by JavaScript. Keep `<script>` tags deferred (`defer`) or placed cleanly without cluttering markup.
+
+## 3. CSS3 Architecture & Styling
+- **Design Tokens:** Use CSS Custom Properties (`:root { --color-...; --space-...; --font-...; }`) for colors, typography, spacing, and z-index layers instead of hardcoded magic numbers.
+- **Layout:** Prefer modern CSS Grid and Flexbox (`gap` instead of brittle margin hacks). Avoid `float` layouts and `!important` overrides.
+- **Responsive Design:** Build mobile-first (`min-width` media queries) or maintain consistent breakpoints across stylesheets. Ensure zero horizontal overflow (`overflow-x`) on mobile viewports (`320px`–`480px`).
+- **Naming Consistency:** Follow BEM (`block__element--modifier`) or the existing class naming convention in the repository; do not mix utility frameworks (like Tailwind) into plain CSS projects unless already configured.
+
+## 4. Vanilla JavaScript (If Present)
+- Use modern ES2022+ (`const`/`let`, `querySelector`, `addEventListener`, `fetch` with `async/await`).
+- Guard DOM queries (`if (!el) return;`) so scripts do not throw uncaught `TypeError` on pages where a component is absent.
+
+## 5. Verification Commands (Windows PowerShell)
+- Check for broken local asset paths or syntax issues before finishing:
+  - Start local static server if needed: `python -m http.server 8000` or `npx serve .`
