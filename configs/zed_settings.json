@@ -1,0 +1,48 @@
+{
+  "language_models": {
+    "openai": {
+      "api_url": "http://127.0.0.1:8080/v1",
+      "available_models": [
+        {
+          "name": "Qwen3.8-Flash-Next",
+          "display_name": "Strata — Qwen3.8-Flash-Next (125B)",
+          "max_tokens": 65536,
+          "supports_thinking": true,
+          "supports_tools": true
+        },
+        {
+          "name": "Qwen3.6-35B-A3B",
+          "display_name": "Strata — Qwen3.6-35B-A3B",
+          "max_tokens": 65536,
+          "supports_thinking": true,
+          "supports_tools": true
+        },
+        {
+          "name": "Inkling-2-Mini",
+          "display_name": "Strata — Inkling-2-Mini",
+          "max_tokens": 32768,
+          "supports_tools": true
+        }
+      ]
+    }
+  },
+  "assistant": {
+    "version": "2",
+    "default_model": {
+      "provider": "openai",
+      "model": "Qwen3.8-Flash-Next"
+    }
+  },
+  "context_servers": {
+    "duckduckgo-search": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "duckduckgo-mcp-server"
+      ],
+      "env": {}
+    }
+  }
+}

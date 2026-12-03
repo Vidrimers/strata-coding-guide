@@ -1,0 +1,25 @@
+# Project Rules: Python (Optimized for Local Inference in Strata)
+
+## 1. Local Inference & Context Discipline
+- **Targeted Reads:** Never read full large modules or entire directories at once. Use `search_files` or read specific line ranges to minimize prefill latency.
+- **No Lazy Placeholders:** Always output complete, working Python code. Never use `# ... rest of code` or `# TODO: implement`.
+- **Atomic Edits:** Prefer targeted diffs (`apply_diff`) on files over 150 lines.
+
+## 2. Ignored Directories & Files (DO NOT READ OR SCAN)
+Never list, read, or search inside:
+- `.venv/`, `venv/`, `env/`, `.conda/`, `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`
+- `dist/`, `build/`, `*.egg-info/`, `.eggs/`, `htmlcov/`, `.coverage`
+- `.git/`, `data/`, `logs/`, `*.db`, `*.sqlite`, `*.parquet`, `*.pkl`
+
+## 3. Python Stack & Coding Standards
+- **Target Version:** Python 3.11+ (use modern type hints: `list[str]`, `dict[str, Any]`, `X | None`).
+- **Type Safety & Validation:** Annotate all function signatures and return types. Use `pydantic` v2 or `dataclasses` for structured data models.
+- **Error Handling:** Catch specific exceptions (`ValueError`, `httpx.HTTPError`, etc.). Never use bare `except:` or silently swallow errors.
+- **Async & I/O:** Use `pathlib.Path` instead of `os.path`. Keep async (`asyncio`) and sync code cleanly separated without blocking the event loop.
+- **Dependencies:** Do not add new third-party packages without asking first; check `pyproject.toml` or `requirements.txt` first.
+
+## 4. Verification Commands (Windows / PowerShell)
+Run only after completing a logical milestone:
+- **Lint & Format:** `ruff check . && ruff format --check .`
+- **Type Check:** `mypy .` (or `pyright`)
+- **Tests:** `pytest -q`

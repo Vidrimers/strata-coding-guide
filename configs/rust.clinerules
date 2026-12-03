@@ -1,0 +1,24 @@
+# Project Rules: Rust (Optimized for Local Inference in Strata)
+
+## 1. Local Inference & Context Discipline
+- **Targeted Reads:** Never read `target/` or large `Cargo.lock` files. Read `Cargo.toml` and specific `src/` modules via line ranges.
+- **No Lazy Placeholders:** Always write complete Rust functions, match arms, and imports. Never omit blocks with `// ...`.
+- **Compiler-Guided Iteration:** Prefer `cargo check` over full `cargo build` during intermediate steps for fast feedback.
+
+## 2. Ignored Directories & Files (DO NOT READ OR SCAN)
+Never list, read, or search inside:
+- `target/`, `.cargo/`, `Cargo.lock`
+- `.git/`, `benches/results/`, `*.profraw`, `*.pdb`
+
+## 3. Rust Coding & Ownership Standards
+- **Error Handling:** Never use `.unwrap()` or `.expect()` in production/library code (allowed only in unit tests). Propagate errors cleanly with `?`, `thiserror` (for libraries), or `anyhow` (for binaries).
+- **Ownership & Borrowing:** Prefer borrowing (`&T`, `&str`, `&[T]`) over unnecessary `.clone()` calls. Avoid `unsafe` blocks unless explicitly requested and justified with a `// SAFETY:` comment.
+- **Idiomatic Rust:** Use iterator chains, pattern matching, `Option`/`Result` combinators, and strong newtype wrappers instead of primitive obsession.
+- **Async Runtime:** Match the project's existing runtime (`tokio` or `async-std`). Never hold a `std::sync::Mutex` guard across an `.await` point.
+- **Dependencies:** Inspect `Cargo.toml` before suggesting new crates; reuse existing workspace features.
+
+## 4. Verification Commands (Windows / PowerShell)
+Run only after completing a logical milestone:
+- **Fast Check:** `cargo check --all-targets`
+- **Lint:** `cargo clippy --all-targets -- -D warnings`
+- **Format & Test:** `cargo fmt --check && cargo test`

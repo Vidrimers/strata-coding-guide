@@ -1,0 +1,18 @@
+# Project Rules for Local AI Agents (Strata / Cline / Roo Code)
+
+## 1. Project Stack & Commands (Заполните под свой проект)
+- **Language / Runtime:** [например: Python 3.12 / TypeScript / Rust / C++]
+- **Key Frameworks:** [например: FastAPI, React, Vite]
+- **Build Command:** [например: `npm run build` или `cargo build`]
+- **Test / Lint Command:** [например: `pytest` или `npm run lint`]
+
+## 2. Context & Token Economy (Критично для локальных моделей)
+- **Ignored Directories:** NEVER read, list, or search inside `node_modules/`, `.venv/`, `venv/`, `.git/`, `dist/`, `build/`, `__pycache__/`, `.next/`, `target/`, or lockfiles (`package-lock.json`, `yarn.lock`, `uv.lock`, `Cargo.lock`).
+- **Targeted Reads Only:** Do not read whole files over 300 lines unless explicitly asked. Use `search_files` first, then read only the relevant line range.
+- **No Redundant Recap:** Do not paste full file contents in your chat response after writing or editing them with tools.
+
+## 3. Code Quality & Editing Rules
+- **Complete Code Only:** NEVER use placeholders or truncation comments such as `// ... rest of code`, `# existing code remains unchanged`, or `/* TODO: implement */`. Every edited block must be 100% syntactically complete.
+- **Minimal Diffs:** Prefer `apply_diff` (targeted search/replace) over full-file rewrites (`write_to_file`) when modifying existing files.
+- **Preserve Existing Behavior:** Do not rename public functions, change API contracts, or reformat unrelated code unless requested.
+- **Verify Changes:** After completing a logical unit of work, run the project's linter or test command once to verify there are no syntax or type errors.

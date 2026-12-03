@@ -1,0 +1,24 @@
+# Project Rules: Modern C++ (Optimized for Local Inference in Strata)
+
+## 1. Local Inference & Context Discipline
+- **Targeted Reads:** Never read CMake build artifacts, compiler databases, or third-party vendor headers unless checking an exact signature.
+- **No Lazy Placeholders:** Always output complete header declarations and `.cpp` definitions. Never write `// ... rest of class` or `// implementation unchanged`.
+- **Header/Source Sync:** Whenever changing a function signature in `.hpp`/`.h`, immediately update its definition in `.cpp` in the same task.
+
+## 2. Ignored Directories & Files (DO NOT READ OR SCAN)
+Never list, read, or search inside:
+- `build/`, `cmake-build-*/`, `out/`, `.vs/`, `.cache/`, `vcpkg_installed/`, `conan/`
+- `third_party/`, `vendor/`, `external/`, `.git/`
+- `*.obj`, `*.o`, `*.exe`, `*.dll`, `*.lib`, `*.pdb`, `*.pch`
+
+## 3. Modern C++ Standards (C++17 / C++20)
+- **RAII & Memory Safety:** Never use raw `new`/`delete` or manual `malloc`/`free`. Use `std::unique_ptr`, `std::shared_ptr`, and standard containers (`std::vector`, `std::array`, `std::string_view`, `std::span`).
+- **Const Correctness & Types:** Mark non-mutating methods `const`. Use `constexpr`, `enum class`, `nullptr`, `override`, and `[[nodiscard]]` where appropriate.
+- **Includes & Namespaces:** Never put `using namespace std;` in header files. Use `#pragma once` (or standard include guards) and keep includes minimal (forward-declare when possible).
+- **Undefined Behavior Prevention:** Initialize all member variables at declaration. Check bounds and lifetimes carefully when returning references or views.
+
+## 4. Verification Commands (Windows / PowerShell)
+Run only after completing a logical milestone:
+- **Configure & Build (CMake):** `cmake --build build --config Release`
+- **Tests (CTest):** `ctest --test-dir build --output-on-failure`
+- **Static Analysis (if configured):** `clang-tidy` / `clang-format --dry-run -Werror`

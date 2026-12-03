@@ -1,0 +1,32 @@
+{
+  "$schema": "https://mimocode.ai/config.json",
+  "provider": {
+    "strata": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Strata Local",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "apiKey": "strata"
+      },
+      "models": {
+        "Qwen3.8-Flash-Next": {
+          "name": "Qwen3.8-Flash-Next (125B Local)"
+        },
+        "Qwen3.6-35B-A3B": {
+          "name": "Qwen3.6-35B-A3B (Local)"
+        },
+        "Inkling-2-Mini": {
+          "name": "Inkling-2-Mini (Local)"
+        }
+      }
+    }
+  },
+  "model": "strata/Qwen3.8-Flash-Next",
+  "mcp": {
+    "exa": {
+      "type": "remote",
+      "url": "https://mcp.exa.ai/mcp",
+      "enabled": true
+    }
+  }
+}

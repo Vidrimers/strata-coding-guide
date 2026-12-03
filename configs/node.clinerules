@@ -1,0 +1,24 @@
+# Project Rules: Node.js Backend (Optimized for Local Inference in Strata)
+
+## 1. Local Inference & Context Discipline
+- **Targeted Reads:** Never read `node_modules/`, lockfiles, or large JSON fixtures/logs. Locate routes, services, and schemas via `search_files`.
+- **No Lazy Placeholders:** Output complete route handlers, middleware, and error blocks. Never abbreviate with `// ...`.
+- **Atomic Edits:** Prefer `apply_diff` on files over 150 lines.
+
+## 2. Ignored Directories & Files (DO NOT READ OR SCAN)
+Never list, read, or search inside:
+- `node_modules/`, `dist/`, `build/`, `.nyc_output/`, `coverage/`
+- `.git/`, `logs/`, `tmp/`, `uploads/`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `.env`
+
+## 3. Node.js Backend & Architecture Standards
+- **Module System:** Check `package.json` (`"type": "module"` vs CommonJS) and strictly match ESM (`import`/`export`) or CJS (`require`) syntax across the project.
+- **Async & Non-Blocking:** Use `async/await` with `node:fs/promises` and native `fetch` (Node 18+). Never use synchronous `*Sync` calls inside request handlers.
+- **Input Validation & Security:** Validate all external inputs (request body, query, params, env vars) at boundaries using existing validators (`zod`, `joi`, `class-validator`). Never log secrets or `.env` values.
+- **Error Handling & Architecture:** Keep controllers/routes thin; move business logic into services and DB queries into repositories. Propagate errors cleanly to centralized error-handling middleware.
+- **Graceful Cleanup:** Ensure database connections, queues, and timers handle errors and shutdown signals properly.
+
+## 4. Verification Commands (Windows / PowerShell)
+Run only after completing a logical milestone:
+- **Type Check (if TS):** `npx tsc --noEmit`
+- **Lint:** `npm run lint`
+- **Tests:** `npm test`

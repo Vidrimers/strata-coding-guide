@@ -1,0 +1,25 @@
+# Project Rules: TypeScript & React (Optimized for Local Inference in Strata)
+
+## 1. Local Inference & Context Discipline
+- **Targeted Reads:** Never scan `node_modules` or read large bundled/generated files. Use `search_files` for component/hook definitions first.
+- **No Lazy Placeholders:** Always output complete TSX/TS blocks. Never use `// ... existing JSX` or `// ... rest of implementation`.
+- **Atomic Edits:** Use `apply_diff` for components or hooks longer than 150 lines.
+
+## 2. Ignored Directories & Files (DO NOT READ OR SCAN)
+Never list, read, or search inside:
+- `node_modules/`, `.next/`, `.nuxt/`, `.vite/`, `.turbo/`, `.parcel-cache/`
+- `dist/`, `build/`, `out/`, `coverage/`, `.storybook-static/`
+- `.git/`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `*.min.js`, `*.map`
+
+## 3. TypeScript & React Standards
+- **Strict TypeScript:** Never use `any` or `@ts-ignore`. Prefer `interface` for object props/contracts and `type` for unions/utilities. Use `unknown` with type guards for external data.
+- **React Architecture:** Use functional components with strict prop typing. Keep components small and focused; extract complex state/side-effects into custom `use*` hooks.
+- **Hooks & Performance:** Respect exhaustive dependencies in `useEffect`/`useMemo`/`useCallback`. Avoid unnecessary `useEffect` for derived state.
+- **State & Data Fetching:** Follow existing project patterns (TanStack Query, Zustand, Redux Toolkit, or React Server Components) rather than introducing new state libraries.
+- **Styling:** Match existing styling setup (Tailwind CSS utility classes, CSS Modules, or styled-components).
+
+## 4. Verification Commands (Windows / PowerShell)
+Run only after completing a logical milestone:
+- **Type Check:** `npx tsc --noEmit`
+- **Lint:** `npm run lint`
+- **Build / Test:** `npm run build` / `npm test`

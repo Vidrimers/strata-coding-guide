@@ -1,0 +1,22 @@
+#folders
+temp/
+task/
+.zed/
+.vscode/
+.claude/
+.roo/
+
+#files
+.env
+.env.*
+*.local.json
+*.secret.json
+Thumbs.db
+desktop.ini
+*.log
+
+# Heavy models / archives (safety net)
+*.gguf
+*.strata
+*.bin
+*.safetensors

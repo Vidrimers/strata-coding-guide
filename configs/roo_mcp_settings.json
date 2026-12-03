@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "ddg-search": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@oevadee/mcp-server-duckduckgo"
+      ],
+      "disabled": false,
+      "alwaysAllow": [
+        "search",
+        "fetch_content"
+      ]
+    },
+    "context7": {
+      "type": "streamable-http",
+      "url": "https://mcp.context7.com/mcp",
+      "disabled": false,
+      "alwaysAllow": []
+    }
+  }
+}
