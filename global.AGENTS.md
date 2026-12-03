@@ -1,28 +1,31 @@
 # Global Agent Rules (Strata Local Inference)
 
-Universal instructions for AI coding agents (**OpenCode**, **MiMo Code**, **Zed**, **Cline**, **Roo Code**) running on local MoE models via **Strata** (`http://127.0.0.1:8080/v1`).
-
----
+Universal rules for AI coding assistants (OpenCode, MiMo Code, Zed, Cline, Roo Code) running on local models via Strata.
 
 ## 1. Context Economy & Fast Prefill
-Local inference on consumer GPUs (e.g., RTX 4070 12GB VRAM + 64GB RAM) requires keeping context small to minimize prompt processing (prefill) latency and preserve KV-cache performance:
-- **Never dump huge files or directories:** Use targeted search (`grep`, `ripgrep`, file search) or read specific line ranges instead of loading entire large files at once.
-- **Ignore heavy & generated directories:** Do NOT scan, read, or index `node_modules/`, `.venv/`, `venv/`, `__pycache__/`, `target/`, `build/`, `dist/`, `.next/`, `out/`, `.git/`, `vendor/`, or `vcpkg_installed/`.
-- **Skip lockfiles, binaries, and weights:** Never read `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock`, `poetry.lock`, minified bundles (`*.min.js`, `*.min.css`), model weights (`*.gguf`, `*.strata`, `*.safetensors`), or media assets.
-- **Protect secrets:** Never read, print, or commit `.env`, `.env.*`, `*.pem`, `*.key`, or credential files.
+- **Never read large files blindly:** Always search (`search_files` / grep) or read specific line ranges first instead of dumping entire files into context.
+- **Ignore heavy & generated directories:** NEVER read, list, or scan `node_modules/`, `.venv/`, `venv/`, `__pycache__/`, `target/`, `build/`, `dist/`, `.next/`, `.git/`, or vendor asset folders.
+- **Skip non-informative files:** Do not read lock-files (`package-lock.json`, `Cargo.lock`, `poetry.lock`, `pnpm-lock.yaml`), binary weights (`*.gguf`, `*.strata`, `*.bin`, `*.safetensors`), or environment secrets (`.env`, `.env.*`).
+- **Keep responses concise:** Avoid repeating the user's prompt or pasting large code blocks in chat when already writing them to files via tools.
 
----
+## 2. Code Generation & Editing Standards
+- **No lazy placeholders:** ALWAYS output complete, working code. NEVER use shortcuts like `// ... rest of code`, `# existing implementation`, or `/* unchanged */`.
+- **Prefer atomic diffs:** On files longer than 150 lines, use targeted diff/patch edits instead of rewriting the entire file to save tokens and prevent truncation.
+- **No unsolicited documentation:** NEVER create `README.md`, `*.md`, guides, summaries, walkthroughs, or any documentation files unless the user explicitly asks for them.
+- **Preserve project style:** Match the existing formatting, naming conventions, and architecture of the repository.
 
-## 2. Code Generation & Editing Discipline
-- **No lazy placeholders:** ALWAYS output complete, working code. NEVER use shortcuts like `// ... rest of code`, `# existing implementation`, `/* unchanged */`, or `...`.
-- **Prefer atomic diffs:** For files longer than 150 lines, use targeted diff/patch tools rather than rewriting the entire file from scratch.
-- **Respect existing architecture:** Match the project's existing naming conventions, formatting, error-handling patterns, and dependency choices. Do not introduce new third-party libraries unless explicitly requested.
-- **No unsolicited documentation:** NEVER create documentation files (`README.md`, `*.md`, guides, changelogs, API docs, or summary reports) unless the user explicitly asks for them.
+## 3. Environment & Tool Execution (Windows)
+- **Shell environment:** Assume Windows PowerShell syntax for local terminal commands (`;`, `Get-ChildItem`, `Select-String`, `Remove-Item`).
+- **One logical step at a time:** Execute file or shell operations sequentially and verify tool outputs before proceeding to the next step.
+- **Verify external APIs:** Use available web search or documentation MCP tools (e.g., Context7, Exa, DuckDuckGo) when unsure about library versions or signatures instead of guessing.
 
----
+## 4. Remote Server & SSH Access (Customize Locally)
+> **Note:** Replace `<your-ssh-alias>` with your actual host alias from `~/.ssh/config` after copying this file to your local profile. Do not commit real hostnames, IP addresses, or credentials to public repositories.
 
-## 3. Tool Usage & Environment (Windows)
-- **Windows / PowerShell first:** Assume commands run on Windows in **PowerShell** unless specified otherwise. Use cross-platform or PowerShell-compatible syntax (avoid Unix-only `rm -rf`, `grep`, `export VAR=...` without adaptation).
-- **Step-by-step execution:** Execute one logical file or shell operation at a time and inspect the output before proceeding.
-- **Verify external APIs via MCP:** When unsure about modern library signatures, flags, or breaking changes, use available web-search or documentation MCP tools instead of guessing.
-- **Concise communication:** Keep explanations brief, direct, and technical. Do not repeat back the user's prompt or paste entire file contents into chat after writing them via tools.
+- **SSH Alias:** `<your-ssh-alias>` (configured in local `~/.ssh/config` with key-based auth; connects without password or username prompts).
+- **Command format:** Always run remote commands in non-interactive mode via PowerShell:
+  `ssh <your-ssh-alias> "<command>"`
+- **Safety rules:**
+  - NEVER ask for passwords, private keys, or IP addresses.
+  - NEVER run interactive terminal programs over SSH (`nano`, `vim`, `htop`, `less` without flags, or bare `ssh <your-ssh-alias>` without a command).
+  - Always ask for explicit user confirmation before restarting services, altering firewall/network settings, or deleting files on the remote server.
